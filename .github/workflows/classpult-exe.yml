@@ -27,7 +27,18 @@ jobs:
           python -m pip install --upgrade "pip==24.0"
           python -m pip --version
       - name: Библиотеки
-        run: python -m pip install -r classpult/requirements.txt
+        shell: pwsh
+        run: |
+          $pkgs = Get-Content classpult/requirements.txt | Where-Object { $_ -and -not $_.StartsWith('#') }
+          foreach ($p in $pkgs) {
+            Write-Host "### $p"
+            python -m pip install $p 2>&1 | Tee-Object -FilePath pip.log | Out-Host
+            if ($LASTEXITCODE -ne 0) {
+              $tail = ((Get-Content pip.log -Tail 8) -join ' / ') -replace '%', 'percent'
+              Write-Host "::error title=stopped-on-$p::$tail"
+              exit 1
+            }
+          }
       - name: Импорт tkinter
         run: python -c "import tkinter; print('tkinter ok', tkinter.TkVersion)"
       - name: Импорт остальных библиотек
