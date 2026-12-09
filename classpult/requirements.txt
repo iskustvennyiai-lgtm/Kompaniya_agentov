@@ -1,6 +1,6 @@
-# Версии проверены для Python 3.8 и 32-битной сборки.
-# Python 3.8 — последняя версия, которая работает на Windows 7.
-# cryptography 3.4.8: есть win32-колесо и OpenSSL 1.1.1 (идёт на Windows 7).
+# Python 3.8 is the last version that runs on Windows 7. Build is 32-bit.
+# cryptography 3.4.8: win32 wheel, OpenSSL 1.1.1 (works on Windows 7).
+# Keep this file ASCII only: pip on Windows reads it as cp1252.
 cryptography==3.4.8
 mss==9.0.1
 pillow==9.5.0
