@@ -20,11 +20,18 @@ jobs:
         with:
           python-version: "3.8.10"
           architecture: x86
-      - name: Установить библиотеки
+      - name: Версия Python
+        run: python -c "import sys, struct; print(sys.version); print('бит:', struct.calcsize('P') * 8)"
+      - name: pip
         run: |
           python -m pip install --upgrade "pip==24.0"
-          python -m pip install -r classpult/requirements.txt
-          python -c "import tkinter, PIL, cryptography, mss, psutil, pystray; print('библиотеки на месте')"
+          python -m pip --version
+      - name: Библиотеки
+        run: python -m pip install -r classpult/requirements.txt
+      - name: Импорт tkinter
+        run: python -c "import tkinter; print('tkinter ok', tkinter.TkVersion)"
+      - name: Импорт остальных библиотек
+        run: python -c "import PIL, cryptography, mss, psutil, pystray; print('библиотеки ok')"
       - name: Собрать exe
         run: >
           python -m PyInstaller --noconfirm --clean --onefile --noconsole
