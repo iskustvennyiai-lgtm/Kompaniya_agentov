@@ -1,6 +1,9 @@
 name: classpult-exe
 
-# Сборка ClassPult.exe на машине Windows. Готовый файл лежит во вкладке Actions.
+# Сборка ClassPult.exe для Windows 7, 8, 8.1, 10 и 11 любой битности.
+# Python 3.8.10 — последняя версия с поддержкой Windows 7.
+# 32-битный exe идёт и на 32-, и на 64-битной Windows.
+# Готовый файл лежит во вкладке Actions.
 on:
   workflow_dispatch:
   push:
@@ -10,24 +13,29 @@ on:
 
 jobs:
   build:
-    runs-on: windows-latest
+    runs-on: windows-2022
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.8.10"
+          architecture: x86
       - name: Установить библиотеки
         run: |
-          python -m pip install --upgrade pip
-          python -m pip install -r classpult/requirements.txt pyinstaller
+          python -m pip install --upgrade "pip==24.0"
+          python -m pip install -r classpult/requirements.txt
+          python -c "import tkinter, PIL, cryptography, mss, psutil, pystray; print('библиотеки на месте')"
       - name: Собрать exe
         run: >
           python -m PyInstaller --noconfirm --clean --onefile --noconsole
           --name ClassPult --paths classpult --distpath dist --workpath build
           classpult/main.py
+      - name: Проверить разрядность файла
+        run: |
+          python -c "import struct, sys; b = open('dist/ClassPult.exe', 'rb').read(1024); off = struct.unpack_from('<I', b, 0x3c)[0]; m = struct.unpack_from('<H', b, off + 4)[0]; print('машина:', hex(m)); sys.exit(0 if m == 0x14c else 1)"
       - name: Выложить файл
         uses: actions/upload-artifact@v4
         with:
-          name: ClassPult-exe
+          name: ClassPult-exe-win7-8
           path: dist/ClassPult.exe
           if-no-files-found: error

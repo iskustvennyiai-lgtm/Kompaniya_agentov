@@ -1,5 +1,10 @@
-cryptography>=41
-mss>=9
-pillow>=10
-psutil>=5.9
-pystray>=0.19
+# Версии проверены для Python 3.8 и 32-битной сборки.
+# Python 3.8 — последняя версия, которая работает на Windows 7.
+# cryptography 3.4.8: есть win32-колесо и OpenSSL 1.1.1 (идёт на Windows 7).
+cryptography==3.4.8
+mss==9.0.1
+pillow==9.5.0
+psutil==5.9.8
+pystray==0.19.5
+pyinstaller==5.13.2
+setuptools==68.2.2
