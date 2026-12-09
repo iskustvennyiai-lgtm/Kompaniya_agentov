@@ -21,7 +21,7 @@ jobs:
           python-version: "3.8.10"
           architecture: x86
       - name: Версия Python
-        run: python -c "import sys, struct; print(sys.version); print('бит:', struct.calcsize('P') * 8)"
+        run: python -c "import sys, struct; print(sys.version); print('bits:', struct.calcsize('P') * 8)"
       - name: pip
         run: |
           python -m pip install --upgrade "pip==24.0"
@@ -31,7 +31,7 @@ jobs:
       - name: Импорт tkinter
         run: python -c "import tkinter; print('tkinter ok', tkinter.TkVersion)"
       - name: Импорт остальных библиотек
-        run: python -c "import PIL, cryptography, mss, psutil, pystray; print('библиотеки ok')"
+        run: python -c "import PIL, cryptography, mss, psutil, pystray; print('libs ok')"
       - name: Собрать exe
         run: >
           python -m PyInstaller --noconfirm --clean --onefile --noconsole
@@ -39,7 +39,7 @@ jobs:
           classpult/main.py
       - name: Проверить разрядность файла
         run: |
-          python -c "import struct, sys; b = open('dist/ClassPult.exe', 'rb').read(1024); off = struct.unpack_from('<I', b, 0x3c)[0]; m = struct.unpack_from('<H', b, off + 4)[0]; print('машина:', hex(m)); sys.exit(0 if m == 0x14c else 1)"
+          python -c "import struct, sys; b = open('dist/ClassPult.exe', 'rb').read(1024); off = struct.unpack_from('<I', b, 0x3c)[0]; m = struct.unpack_from('<H', b, off + 4)[0]; print('machine:', hex(m)); sys.exit(0 if m == 0x14c else 1)"
       - name: Выложить файл
         uses: actions/upload-artifact@v4
         with:
