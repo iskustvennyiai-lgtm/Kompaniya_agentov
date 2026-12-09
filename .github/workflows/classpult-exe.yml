@@ -1,0 +1,33 @@
+name: classpult-exe
+
+# Сборка ClassPult.exe на машине Windows. Готовый файл лежит во вкладке Actions.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "classpult/**"
+      - ".github/workflows/classpult-exe.yml"
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Установить библиотеки
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r classpult/requirements.txt pyinstaller
+      - name: Собрать exe
+        run: >
+          python -m PyInstaller --noconfirm --clean --onefile --noconsole
+          --name ClassPult --paths classpult --distpath dist --workpath build
+          classpult/main.py
+      - name: Выложить файл
+        uses: actions/upload-artifact@v4
+        with:
+          name: ClassPult-exe
+          path: dist/ClassPult.exe
+          if-no-files-found: error
