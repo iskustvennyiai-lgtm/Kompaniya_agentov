@@ -29,13 +29,18 @@ jobs:
       - name: Библиотеки
         shell: pwsh
         run: |
+          python -m pip install --retries 5 --timeout 60 -r classpult/requirements.txt 2>&1 | Tee-Object -FilePath pip.log | Out-Host
+          if ($LASTEXITCODE -eq 0) { exit 0 }
+          $tail = ((Get-Content pip.log -Tail 10) -join ' / ') -replace '%', 'percent'
+          Write-Host "::warning title=pip-batch-failed::$tail"
+          # Запасной путь: старые версии иногда не сходятся в одной установке.
           $pkgs = Get-Content classpult/requirements.txt | Where-Object { $_ -and -not $_.StartsWith('#') }
           foreach ($p in $pkgs) {
             Write-Host "### $p"
-            python -m pip install $p 2>&1 | Tee-Object -FilePath pip.log | Out-Host
+            python -m pip install --retries 5 --timeout 60 $p 2>&1 | Tee-Object -FilePath pip.log -Append | Out-Host
             if ($LASTEXITCODE -ne 0) {
-              $tail = ((Get-Content pip.log -Tail 8) -join ' / ') -replace '%', 'percent'
-              Write-Host "::error title=stopped-on-$p::$tail"
+              $t2 = ((Get-Content pip.log -Tail 8) -join ' / ') -replace '%', 'percent'
+              Write-Host "::error title=stopped-on-$p::$t2"
               exit 1
             }
           }
